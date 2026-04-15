@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Despensa Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+/* ============================================================
+   TOKENS
+============================================================ */
+:root {
+  --accent: #c8f135;
+  --accent2: #a8d420;
+  --accent-dim: rgba(200,241,53,.12);
+  --blue: #4f8ef7;
+  --blue-dim: rgba(79,142,247,.14);
+  --rose: #f76f7a;
+  --rose-dim: rgba(247,111,122,.14);
+  --amber: #f5a623;
+  --amber-dim: rgba(245,166,35,.14);
+  --teal: #3ecfb0;
+  --teal-dim: rgba(62,207,176,.14);
+  --r: 10px;
+  --r2: 14px;
+  --r3: 20px;
+  --trans: all .22s ease;
+}
+
+/* DARK */
+[data-theme="dark"] {
+  --bg:   #0a0a0b;
+  --bg2:  #111113;
+  --bg3:  #18181c;
+  --bg4:  #1f1f25;
+  --border:  rgba(255,255,255,.07);
+  --border2: rgba(255,255,255,.13);
+  --border3: rgba(255,255,255,.22);
+  --text:  #f0f0ee;
+  --text2: #9998a3;
+  --text3: #56555f;
+}
+
+/* LIGHT */
+[data-theme="light"] {
+  --bg:   #f5f5f0;
+  --bg2:  #ffffff;
+  --bg3:  #f0efe8;
+  --bg4:  #e8e7de;
+  --border:  rgba(0,0,0,.07);
+  --border2: rgba(0,0,0,.12);
+  --border3: rgba(0,0,0,.20);
+  --text:  #111110;
+  --text2: #5a5955;
+  --text3: #9998a3;
+}
+
+/* ============================================================
+   RESET + BASE
+============================================================ */
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  background: var(--bg);
+  color: var(--text);
+  transition: background .3s, color .3s;
+  min-height: 100vh;
+}
+img { display: block; }
+button, input, select { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+
+/* ============================================================
+   NAV
+============================================================ */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 300;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.nav::-webkit-scrollbar { display: none; }
+
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--accent);
+  letter-spacing: -.6px;
+  margin-right: 18px;
+  padding: 14px 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.nav-logo span { color: var(--text3); font-weight: 400; }
+
+.nav-btn {
+  padding: 9px 13px;
+  border: none;
+  background: none;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text3);
+  white-space: nowrap;
+  border-radius: 8px;
+  transition: var(--trans);
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
+.nav-btn:hover { color: var(--text); background: var(--bg3); }
+.nav-btn.active { background: var(--accent-dim); color: var(--accent); }
+
+.nav-theme {
+  margin-left: auto;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border2);
+  background: var(--bg3);
+  cursor: pointer;
+  color: var(--text);
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--trans);
+}
+.nav-theme:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ============================================================
+   LAYOUT
+============================================================ */
+.section { display: none; padding: 24px 20px 40px; max-width: 1280px; margin: 0 auto; animation: fadeUp .25s ease; }
+.section.active { display: block; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+
+/* ============================================================
+   TYPOGRAPHY
+============================================================ */
+.page-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+.page-sub { font-size: 13px; color: var(--text2); margin-bottom: 24px; }
+
+/* ============================================================
+   CARDS
+============================================================ */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 20px;
+  transition: var(--trans);
+}
+.card-sm {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px;
+}
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .9px;
+  margin-bottom: 16px;
+}
+
+/* ============================================================
+   METRICS
+============================================================ */
+.metric-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 10px; margin-bottom: 20px; }
+.metric {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 18px 20px;
+}
+.metric-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 8px; }
+.metric-val { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; line-height: 1; }
+.metric-delta { font-size: 11px; margin-top: 6px; color: var(--text3); }
+.m-accent .metric-val { color: var(--accent); }
+.m-blue   .metric-val { color: var(--blue); }
+.m-rose   .metric-val { color: var(--rose); }
+.m-amber  .metric-val { color: var(--amber); }
+.m-teal   .metric-val { color: var(--teal); }
+
+/* ============================================================
+   BADGES
+============================================================ */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.b-accent { background: var(--accent-dim); color: var(--accent); }
+.b-rose   { background: var(--rose-dim);   color: var(--rose); }
+.b-blue   { background: var(--blue-dim);   color: var(--blue); }
+.b-amber  { background: var(--amber-dim);  color: var(--amber); }
+.b-teal   { background: var(--teal-dim);   color: var(--teal); }
+
+/* ============================================================
+   BUTTONS
+============================================================ */
+.btn-primary {
+  background: var(--accent);
+  color: #0a0a0b;
+  border: none;
+  border-radius: var(--r);
+  padding: 11px 20px;
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--trans);
+  letter-spacing: .2px;
+}
+.btn-primary:hover { opacity: .85; transform: translateY(-1px); }
+.btn-primary:active { transform: scale(.97); }
+
+.btn-ghost {
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  border-radius: var(--r);
+  padding: 9px 16px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--trans);
+}
+.btn-ghost:hover { border-color: var(--border3); color: var(--text); background: var(--bg3); }
+
+/* ============================================================
+   HERO BANNER
+============================================================ */
+.hero {
+  border-radius: var(--r2);
+  overflow: hidden;
+  position: relative;
+  height: 180px;
+  margin-bottom: 20px;
+}
+.hero img { width: 100%; height: 100%; object-fit: cover; }
+.hero-over {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(10,10,11,.92) 45%, transparent);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px 28px;
+}
+[data-theme="light"] .hero-over { background: linear-gradient(90deg, rgba(30,30,28,.85) 45%, transparent); }
+.hero-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.8px; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+.hero-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; color: #fff; margin-bottom: 6px; }
+.hero-sub { font-size: 12px; color: rgba(255,255,255,.6); }
+
+/* ============================================================
+   TPV
+============================================================ */
+.tpv-wrap {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 16px;
+  align-items: start;
+}
+
+.filter-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border2);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text2);
+  transition: var(--trans);
+  background: none;
+}
+.chip:hover { border-color: var(--border3); color: var(--text); }
+.chip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+.cat-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 10px; margin-bottom: 14px; }
+.cat-row::-webkit-scrollbar { display: none; }
+.cat-pill {
+  padding: 6px 15px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  background: none;
+  transition: var(--trans);
+}
+.cat-pill:hover { border-color: var(--border3); color: var(--text); }
+.cat-pill.active { background: var(--accent); color: #0a0a0b; border-color: var(--accent); }
+
+.search-wrap { position: relative; margin-bottom: 14px; }
+.search-wrap::before { content: '⌕'; position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--text3); pointer-events: none; }
+.search-input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 10px 14px 10px 40px;
+  font-size: 13px;
+  color: var(--text);
+  transition: var(--trans);
+}
+.search-input:focus { outline: none; border-color: var(--accent); }
+.search-input::placeholder { color: var(--text3); }
+
+.prod-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px,1fr));
+  gap: 10px;
+  max-height: 520px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border3) transparent;
+  padding-right: 2px;
+}
+.prod-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  overflow: hidden;
+  cursor: pointer;
+  transition: var(--trans);
+  position: relative;
+}
+.prod-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+.prod-card:active { transform: scale(.96); }
+.prod-card img { width: 100%; height: 85px; object-fit: cover; }
+.prod-body { padding: 9px; }
+.prod-name { font-size: 11px; font-weight: 500; color: var(--text); line-height: 1.3; margin-bottom: 4px; }
+.prod-price { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: var(--accent); }
+.prod-store { font-size: 10px; color: var(--text3); margin-top: 1px; }
+.prod-offer {
+  position: absolute; top: 7px; right: 7px;
+  background: var(--rose); color: #fff;
+  font-size: 9px; font-weight: 700;
+  padding: 2px 5px; border-radius: 4px;
+}
+
+/* CART */
+.cart-panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 20px;
+  position: sticky;
+  top: 62px;
+  max-height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.cart-h { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.cart-count { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 400; color: var(--text3); }
+.cart-body { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border3) transparent; }
+.ci {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.ci:last-child { border-bottom: none; }
+.ci-info { flex: 1; min-width: 0; }
+.ci-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ci-store { font-size: 10px; color: var(--text3); }
+.ci-qty { display: flex; align-items: center; gap: 5px; }
+.qty-btn {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+  background: var(--bg3);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--trans);
+  line-height: 1;
+}
+.qty-btn:hover { border-color: var(--accent); color: var(--accent); }
+.qty-n { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; min-width: 16px; text-align: center; }
+.ci-price { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; min-width: 48px; text-align: right; flex-shrink: 0; }
+.cart-footer { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 12px; }
+.cart-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.cart-total { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; color: var(--accent); }
+.cart-saving-val { color: var(--teal); font-size: 13px; font-weight: 500; }
+.empty-cart { padding: 36px 0; text-align: center; color: var(--text3); font-size: 12px; }
+.empty-icon { font-size: 36px; opacity: .3; margin-bottom: 10px; }
+
+/* ============================================================
+   CHART CARD
+============================================================ */
+.chart-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r2); padding: 20px; }
+.chart-wrap { position: relative; }
+
+/* ============================================================
+   PROGRESS
+============================================================ */
+.prog { margin-bottom: 14px; }
+.prog-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+.prog-bar { height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 2px; transition: width .7s ease; }
+
+/* ============================================================
+   LIST ROW
+============================================================ */
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.list-row:last-child { border-bottom: none; }
+
+/* ============================================================
+   TICKETS
+============================================================ */
+.ticket-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: var(--trans);
+  margin-bottom: 8px;
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 14px;
+  align-items: center;
+}
+.ticket-card:hover { border-color: var(--border3); background: var(--bg3); transform: translateX(2px); }
+.ticket-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.ticket-name { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; }
+.ticket-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.ticket-amount { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; text-align: right; }
+
+/* ============================================================
+   PRICE TABLE
+============================================================ */
+.price-tbl { width: 100%; border-collapse: collapse; }
+.price-tbl th {
+  text-align: left; padding: 10px 12px;
+  font-size: 11px; text-transform: uppercase; letter-spacing: .6px;
+  color: var(--text3); border-bottom: 1px solid var(--border); font-weight: 500;
+}
+.price-tbl td { padding: 11px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.price-tbl tr:last-child td { border-bottom: none; }
+.price-tbl tr:hover td { background: var(--bg3); }
+.price-best { color: var(--accent); font-family: 'Syne', sans-serif; font-weight: 700; }
+
+/* ============================================================
+   RECIPES
+============================================================ */
+.recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 16px; }
+.recipe-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  overflow: hidden;
+  transition: var(--trans);
+}
+.recipe-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.recipe-card img { width: 100%; height: 150px; object-fit: cover; }
+.recipe-body { padding: 14px; }
+.recipe-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 6px; line-height: 1.3; }
+.recipe-meta { display: flex; gap: 12px; font-size: 11px; color: var(--text3); }
+.recipe-cost { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: var(--accent); margin-top: 8px; }
+.recipe-actions { display: flex; gap: 6px; margin-top: 10px; }
+.btn-recipe { flex: 1; padding: 7px; font-size: 11px; border: 1px solid var(--border2); border-radius: 8px; background: none; color: var(--text2); cursor: pointer; transition: var(--trans); font-weight: 500; }
+.btn-recipe:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.btn-heart { width: 34px; padding: 7px; font-size: 14px; border: 1px solid var(--border2); border-radius: 8px; background: none; color: var(--text3); cursor: pointer; transition: var(--trans); }
+.btn-heart:hover { border-color: var(--rose); color: var(--rose); }
+.btn-heart.saved { color: var(--rose); border-color: var(--rose); background: var(--rose-dim); }
+
+/* ============================================================
+   TABS
+============================================================ */
+.tabs { display: flex; gap: 4px; background: var(--bg3); padding: 4px; border-radius: 10px; width: fit-content; margin-bottom: 20px; }
+.tab { padding: 7px 16px; border-radius: 7px; font-size: 12px; font-weight: 500; cursor: pointer; border: none; background: none; color: var(--text3); transition: var(--trans); }
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--bg2); color: var(--text); border: 1px solid var(--border2); }
+
+/* ============================================================
+   SEASON
+============================================================ */
+.season-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.season-feat { border-radius: var(--r2); overflow: hidden; position: relative; height: 200px; cursor: pointer; }
+.season-feat img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.season-feat:hover img { transform: scale(1.04); }
+.season-feat-over {
+  position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(10,10,11,.85) 40%, transparent);
+  display: flex; flex-direction: column; justify-content: flex-end; padding: 16px;
+}
+.season-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px,1fr)); gap: 10px; }
+.season-item {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  overflow: hidden;
+  cursor: pointer;
+  transition: var(--trans);
+}
+.season-item:hover { border-color: var(--teal); transform: translateY(-2px); }
+.season-item img { width: 100%; height: 80px; object-fit: cover; }
+.season-body { padding: 9px; }
+.season-name { font-size: 12px; font-weight: 500; }
+.season-price { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; color: var(--teal); margin-top: 2px; }
+.season-tip { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+/* ============================================================
+   CALENDAR
+============================================================ */
+.cal-hdr-row { display: grid; grid-template-columns: repeat(7,1fr); }
+.cal-hdr-cell { font-size: 10px; text-transform: uppercase; letter-spacing: .8px; color: var(--text3); padding: 8px 0; text-align: center; font-weight: 500; }
+.cal-body { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+.cal-cell {
+  min-height: 64px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 7px;
+  cursor: pointer;
+  transition: var(--trans);
+  background: var(--bg2);
+}
+.cal-cell:hover { border-color: var(--border3); background: var(--bg3); }
+.cal-cell.today { border-color: var(--accent); background: var(--accent-dim); }
+.cal-cell.empty { background: none; border-color: transparent; cursor: default; }
+.cal-num { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; }
+.cal-event { font-size: 9px; background: var(--teal-dim); color: var(--teal); border-radius: 3px; padding: 1px 4px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ============================================================
+   AI PANEL
+============================================================ */
+.ai-panel {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r2);
+  padding: 20px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.ai-panel::after {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  background: var(--accent-dim);
+  pointer-events: none;
+}
+.ai-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+.ai-text { font-size: 13px; color: var(--text2); line-height: 1.65; position: relative; z-index: 1; }
+.ai-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; position: relative; z-index: 1; }
+.ai-chip {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 6px 13px;
+  font-size: 12px;
+  color: var(--text2);
+  cursor: pointer;
+  transition: var(--trans);
+  font-weight: 500;
+}
+.ai-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+/* ============================================================
+   UPLOAD
+============================================================ */
+.upload-zone {
+  border: 1.5px dashed var(--border3);
+  border-radius: var(--r2);
+  padding: 48px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--trans);
+}
+.upload-zone:hover { border-color: var(--accent); background: var(--accent-dim); }
+.upload-icon { font-size: 40px; opacity: .35; margin-bottom: 12px; }
+.upload-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.upload-sub { font-size: 12px; color: var(--text3); }
+
+/* ============================================================
+   TOAST
+============================================================ */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--bg2);
+  border: 1px solid var(--border3);
+  color: var(--text);
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 13px;
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all .3s;
+  pointer-events: none;
+  max-width: 280px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.2);
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: middle; }
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media (max-width: 900px) {
+  .tpv-wrap { grid-template-columns: 1fr; }
+  .cart-panel { position: static; max-height: none; }
+  .g3 { grid-template-columns: 1fr 1fr; }
+  .g4 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .g2 { grid-template-columns: 1fr; }
+  .g3 { grid-template-columns: 1fr; }
+  .season-hero { grid-template-columns: 1fr; }
+  .recipe-grid { grid-template-columns: 1fr 1fr; }
+  .prod-grid { grid-template-columns: repeat(auto-fill, minmax(105px,1fr)); }
+  .section { padding: 16px 12px 32px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <div class="nav-logo">despensa<span>.</span></div>
+  <button class="nav-btn active" onclick="go('tpv')">TPV</button>
+  <button class="nav-btn" onclick="go('analisis')">Análisis</button>
+  <button class="nav-btn" onclick="go('tickets')">Tickets</button>
+  <button class="nav-btn" onclick="go('precios')">Precios</button>
+  <button class="nav-btn" onclick="go('recetas')">Recetas</button>
+  <button class="nav-btn" onclick="go('calendario')">Calendario</button>
+  <button class="nav-btn" onclick="go('temporada')">Temporada</button>
+  <button class="nav-btn" onclick="go('ia')">Asistente</button>
+  <button class="nav-theme" id="themeBtn" onclick="toggleTheme()" title="Cambiar tema">🌙</button>
+</nav>
+
+<!-- ============ TPV ============ -->
+<section class="section active" id="tpv">
+  <div class="hero">
+    <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=1400&h=400&fit=crop&q=80" alt="mercado fresco">
+    <div class="hero-over">
+      <div class="hero-label">TPV — Punto de venta</div>
+      <div class="hero-title">Añade productos<br>al carrito</div>
+      <div class="hero-sub" id="tpv-date"></div>
+    </div>
+  </div>
+  <div class="tpv-wrap">
+    <div>
+      <!-- STORE FILTER -->
+      <div class="filter-row">
+        <button class="chip active" onclick="setStore(this,'todos')">Todos</button>
+        <button class="chip" onclick="setStore(this,'mercadona')">🟢 Mercadona</button>
+        <button class="chip" onclick="setStore(this,'carrefour')">🔵 Carrefour</button>
+        <button class="chip" onclick="setStore(this,'lidl')">🟡 Lidl</button>
+      </div>
+      <!-- CAT PILLS -->
+      <div class="cat-row" id="catRow"></div>
+      <!-- SEARCH -->
+      <div class="search-wrap">
+        <input class="search-input" id="searchQ" type="text" placeholder="Buscar producto…" oninput="renderProds()">
+      </div>
+      <!-- PRODUCTS -->
+      <div class="prod-grid" id="prodGrid"></div>
+    </div>
+    <!-- CART -->
+    <div>
+      <div class="cart-panel">
+        <div class="cart-h">
+          <span>Carrito</span>
+          <span class="cart-count" id="cart-count"></span>
+        </div>
+        <div class="cart-body" id="cartBody">
+          <div class="empty-cart">
+            <div class="empty-icon">🧺</div>
+            Toca un producto para añadirlo
+          </div>
+        </div>
+        <div class="cart-footer">
+          <div class="cart-row">
+            <span style="font-size:12px;color:var(--text3)">Ahorro</span>
+            <span class="cart-saving-val" id="cart-saving">0,00 €</span>
+          </div>
+          <div class="cart-row" style="margin-bottom:0">
+            <span style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700">Total</span>
+            <span class="cart-total" id="cart-total">0,00 €</span>
+          </div>
+          <button class="btn-primary" style="width:100%;margin-top:12px" onclick="checkout()">Finalizar compra →</button>
+          <button class="btn-ghost" style="width:100%;margin-top:8px" onclick="clearCart()">Vaciar carrito</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANÁLISIS ============ -->
+<section class="section" id="analisis">
+  <div class="page-title">Análisis económico</div>
+  <div class="page-sub">Rendimiento, gasto y patrones de compra del hogar</div>
+  <div class="metric-row">
+    <div class="metric m-accent"><div class="metric-label">Gasto este mes</div><div class="metric-val">312€</div><div class="metric-delta" style="color:var(--teal)">↓ 8% vs mes anterior</div></div>
+    <div class="metric m-blue"><div class="metric-label">Ticket medio</div><div class="metric-val">52€</div><div class="metric-delta">6 compras este mes</div></div>
+    <div class="metric m-teal"><div class="metric-label">Ahorro acumulado</div><div class="metric-val">47€</div><div class="metric-delta">Ofertas + marcas blancas</div></div>
+    <div class="metric m-amber"><div class="metric-label">Presupuesto</div><div class="metric-val">88€</div><div class="metric-delta" style="color:var(--amber)">Restante este mes</div></div>
+    <div class="metric m-rose"><div class="metric-label">Recurrentes</div><div class="metric-val">23</div><div class="metric-delta">78% del gasto total</div></div>
+  </div>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="chart-card">
+      <div class="card-title">Gasto mensual 2026</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="c-gasto" role="img" aria-label="Gasto mensual 2026">Ene 287€ Feb 301€ Mar 340€ Abr 312€</canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="card-title">Por categoría</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="c-cat" role="img" aria-label="Distribución por categoría">Frescos 35% Lácteos 18% Carnes 22% Limpieza 10% Otros 15%</canvas></div>
+    </div>
+  </div>
+  <div class="chart-card" style="margin-bottom:14px">
+    <div class="card-title">Gasto por tienda</div>
+    <div class="chart-wrap" style="height:130px"><canvas id="c-tienda" role="img" aria-label="Gasto por supermercado">Mercadona 52% Carrefour 38% Lidl 10%</canvas></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Top productos</div>
+      <div id="topProds"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Control de presupuesto</div>
+      <div id="budgetBars"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TICKETS ============ -->
+<section class="section" id="tickets">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px">
+    <div><div class="page-title">Tickets</div><div class="page-sub">Historial de compras y subida de documentos</div></div>
+    <button class="btn-primary" onclick="document.getElementById('uploadArea').scrollIntoView({behavior:'smooth'})">+ Subir ticket</button>
+  </div>
+  <div class="metric-row">
+    <div class="metric m-teal"><div class="metric-label">Tickets mes</div><div class="metric-val">6</div></div>
+    <div class="metric m-amber"><div class="metric-label">Último ticket</div><div class="metric-val">67€</div><div class="metric-delta">Mercadona · ayer</div></div>
+    <div class="metric m-accent"><div class="metric-label">Total abril</div><div class="metric-val">312€</div></div>
+    <div class="metric m-blue"><div class="metric-label">Ticket máximo</div><div class="metric-val">84€</div><div class="metric-delta">Carrefour 10 abr</div></div>
+  </div>
+  <div id="ticketList"></div>
+  <div style="margin-top:28px">
+    <div class="card-title" style="margin-bottom:12px">Subir nuevo ticket</div>
+    <div class="upload-zone" id="uploadArea" onclick="fakeUpload()">
+      <div class="upload-icon">📷</div>
+      <div class="upload-title">Arrastra o toca para subir</div>
+      <div class="upload-sub">Foto del ticket · JPG, PNG, PDF · máx 10 MB<br>La IA extrae automáticamente los productos y precios</div>
+    </div>
+    <div class="filter-row" style="margin-top:12px">
+      <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;align-self:center">Tienda:</span>
+      <button class="chip active">Mercadona</button>
+      <button class="chip">Carrefour</button>
+      <button class="chip">Lidl</button>
+      <button class="chip">Otra</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRECIOS ============ -->
+<section class="section" id="precios">
+  <div class="page-title">Precios de mercado</div>
+  <div class="page-sub">Comparativa actualizada · Mercadona · Carrefour · Lidl</div>
+  <div class="ai-panel">
+    <div class="ai-label">Alertas de mercado</div>
+    <div class="ai-text">💡 El aceite de oliva ha bajado un 12% esta semana en Carrefour (7,49 €/L). Las fresas están en precio mínimo de temporada (3,20 €/kg). El pollo ha subido ligeramente en Mercadona (+0,20 €/kg). Aprovecha las ofertas antes del fin de semana.</div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-title">Comparativa por producto</div>
+    <div style="overflow-x:auto"><table class="price-tbl" id="priceTbl"></table></div>
+  </div>
+  <div class="chart-card">
+    <div class="card-title">Evolución precios clave (6 meses)</div>
+    <div class="chart-wrap" style="height:220px"><canvas id="c-precios" role="img" aria-label="Evolución precios aceite y pollo">Aceite bajó de 9,20€ a 7,49€. Pollo subió de 4,80€ a 5,45€</canvas></div>
+  </div>
+</section>
+
+<!-- ============ RECETAS ============ -->
+<section class="section" id="recetas">
+  <div class="hero" style="height:200px">
+    <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1400&h=500&fit=crop&q=80" alt="cocina">
+    <div class="hero-over">
+      <div class="hero-label">Recetas inteligentes</div>
+      <div class="hero-title">Cocina con lo que tienes</div>
+      <div class="hero-sub">Recetas de temporada · Coste estimado · Lista de la compra automática</div>
+    </div>
+  </div>
+  <div class="ai-panel">
+    <div class="ai-label">Sugerencia IA · Abril</div>
+    <div class="ai-text">🌿 Con tus productos habituales esta semana puedes preparar: <strong>gazpacho</strong>, tortilla de espinacas, pasta al pesto casero, crema de calabacín o alcachofas a la plancha. Todo con ingredientes de Mercadona o Carrefour.</div>
+    <div class="ai-chips">
+      <span class="ai-chip" onclick="askAI('Dame la receta completa del gazpacho andaluz con ingredientes de Mercadona, cantidades exactas y coste por persona')">Receta gazpacho</span>
+      <span class="ai-chip" onclick="askAI('¿Qué recetas económicas puedo hacer con pollo esta semana? Máximo 6 euros por persona')">Recetas con pollo</span>
+      <span class="ai-chip" onclick="askAI('Planifica un menú semanal completo para 4 personas con presupuesto de 80 euros usando productos de temporada de abril en España')">Menú semanal</span>
+    </div>
+  </div>
+  <div class="tabs" id="recipeTabs">
+    <button class="tab active" onclick="setRecipeCat(this,'todas')">Todas</button>
+    <button class="tab" onclick="setRecipeCat(this,'temporada')">Temporada</button>
+    <button class="tab" onclick="setRecipeCat(this,'rapidas')">Rápidas</button>
+    <button class="tab" onclick="setRecipeCat(this,'economicas')">Económicas</button>
+    <button class="tab" onclick="setRecipeCat(this,'guardadas')">Guardadas ♥</button>
+  </div>
+  <div class="recipe-grid" id="recipeGrid"></div>
+</section>
+
+<!-- ============ CALENDARIO ============ -->
+<section class="section" id="calendario">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+    <div><div class="page-title">Calendario</div><div class="page-sub">Planificación y frecuencia de compras</div></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn-ghost" style="padding:8px 14px" onclick="calGo(-1)">‹</button>
+      <span id="calLabel" style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;padding:8px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);white-space:nowrap"></span>
+      <button class="btn-ghost" style="padding:8px 14px" onclick="calGo(1)">›</button>
+    </div>
+  </div>
+  <div class="g2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-title">Próximas compras</div>
+      <div class="list-row"><span>🟢 Mercadona</span><span class="badge b-accent">Mañana</span></div>
+      <div class="list-row"><span>🔵 Carrefour — gran compra</span><span class="badge b-blue">Sáb 19 abr</span></div>
+      <div class="list-row"><span>🟡 Lidl — ofertas semanales</span><span style="font-size:12px;color:var(--text3)">Lun 28 abr</span></div>
+      <button class="btn-ghost" style="width:100%;margin-top:14px" onclick="toast('Evento añadido ✓')">+ Añadir compra</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Lista de la semana</div>
+      <div id="weekList"></div>
+      <button class="btn-ghost" style="width:100%;margin-top:12px" onclick="askAI('Genera la lista de la compra para esta semana considerando mis productos habituales en Mercadona y Carrefour. Incluye cantidades y precio estimado para Palma de Mallorca.')">Generar con IA →</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cal-hdr-row" id="calHdr"></div>
+    <div class="cal-body" id="calBody"></div>
+  </div>
+</section>
+
+<!-- ============ TEMPORADA ============ -->
+<section class="section" id="temporada">
+  <div class="page-title">Productos de temporada</div>
+  <div class="page-sub">Abril 2026 · Precio mínimo y máxima calidad · España</div>
+  <div class="season-hero">
+    <div class="season-feat" onclick="askAI('Dame 3 recetas originales con espárragos de temporada de abril, fáciles y económicas, con ingredientes de Mercadona')">
+      <img src="https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=700&h=500&fit=crop&q=80" alt="espárragos">
+      <div class="season-feat-over">
+        <span class="badge b-accent" style="margin-bottom:8px;width:fit-content">Precio mínimo</span>
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff">Espárragos</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.6)">Toca para ver recetas →</div>
+      </div>
+    </div>
+    <div class="season-feat" onclick="askAI('Recetas con fresas de temporada de abril: postres, batidos y opciones económicas para familia en España')">
+      <img src="https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=700&h=500&fit=crop&q=80" alt="fresas">
+      <div class="season-feat-over">
+        <span class="badge b-teal" style="margin-bottom:8px;width:fit-content">Temporada alta</span>
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff">Fresas</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.6)">Mejores precios del año →</div>
+      </div>
+    </div>
+  </div>
+  <div class="tabs" id="seasonTabs">
+    <button class="tab active" onclick="setSeason(this,'verduras')">Verduras</button>
+    <button class="tab" onclick="setSeason(this,'frutas')">Frutas</button>
+    <button class="tab" onclick="setSeason(this,'pescado')">Pescado</button>
+    <button class="tab" onclick="setSeason(this,'carnes')">Carnes</button>
+  </div>
+  <div class="season-grid" id="seasonGrid"></div>
+  <div class="g3" style="margin-top:20px">
+    <div class="card-sm" style="text-align:center;padding:20px">
+      <div style="font-size:28px;margin-bottom:8px">💰</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:4px">Hasta 40% más barato</div>
+      <div style="font-size:12px;color:var(--text3)">Precios en punto óptimo de oferta</div>
+    </div>
+    <div class="card-sm" style="text-align:center;padding:20px">
+      <div style="font-size:28px;margin-bottom:8px">🌿</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:4px">Más sabor y nutrientes</div>
+      <div style="font-size:12px;color:var(--text3)">Recogida en su punto de maduración</div>
+    </div>
+    <div class="card-sm" style="text-align:center;padding:20px">
+      <div style="font-size:28px;margin-bottom:8px">🌍</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:4px">Menor huella carbono</div>
+      <div style="font-size:12px;color:var(--text3)">Producto local, menos transporte</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ASISTENTE ============ -->
+<section class="section" id="ia">
+  <div class="hero" style="height:160px">
+    <img src="https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=1400&h=400&fit=crop&q=80" alt="IA">
+    <div class="hero-over">
+      <div class="hero-label">Asistente inteligente</div>
+      <div class="hero-title">Tu copiloto de compras</div>
+    </div>
+  </div>
+  <div class="g3" style="margin-bottom:16px" id="iaActions"></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Resumen inteligente · Abril</div>
+      <div class="list-row"><span style="color:var(--text2)">Tienda más económica</span><span class="badge b-teal">Mercadona</span></div>
+      <div class="list-row"><span style="color:var(--text2)">Mejor oferta detectada</span><span style="font-size:12px">Aceite oliva Carrefour −12%</span></div>
+      <div class="list-row"><span style="color:var(--text2)">Producto más comprado</span><span style="font-size:12px">Leche entera 1,5 L</span></div>
+      <div class="list-row"><span style="color:var(--text2)">Categoría sobrepasada</span><span class="badge b-rose">Limpieza +5%</span></div>
+      <div class="list-row"><span style="color:var(--text2)">Ahorro potencial mensual</span><span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--accent)">~18 €</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Datos guardados</div>
+      <div class="list-row"><span style="color:var(--text2)">Tickets registrados</span><span id="ds-tickets" style="font-family:'Syne',sans-serif;font-weight:700">—</span></div>
+      <div class="list-row"><span style="color:var(--text2)">Recetas guardadas</span><span id="ds-recipes" style="font-family:'Syne',sans-serif;font-weight:700">—</span></div>
+      <div class="list-row"><span style="color:var(--text2)">Compras completadas</span><span id="ds-orders" style="font-family:'Syne',sans-serif;font-weight:700">—</span></div>
+      <div class="list-row"><span style="color:var(--text2)">Productos en carrito</span><span id="ds-cart" style="font-family:'Syne',sans-serif;font-weight:700">—</span></div>
+      <button class="btn-ghost" style="width:100%;margin-top:14px" onclick="toast('Datos sincronizados ✓')">Sincronizar datos</button>
+    </div>
+  </div>
+</section>
+
+<!-- TOAST -->
+<div class="toast" id="toastEl"></div>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+// ============================================================
+// STORAGE
+// ============================================================
+const DB = {
+  get(k, def = null) {
+    try { const v = localStorage.getItem('dp_' + k); return v !== null ? JSON.parse(v) : def; } catch { return def; }
+  },
+  set(k, v) {
+    try { localStorage.setItem('dp_' + k, JSON.stringify(v)); } catch(e) { console.warn('Storage full', e); }
+  },
+  push(k, item, max = 200) {
+    const arr = DB.get(k, []); arr.unshift(item); DB.set(k, arr.slice(0, max));
+  }
+};
+
+// ============================================================
+// THEME
+// ============================================================
+(function initTheme() {
+  const t = DB.get('theme', 'dark');
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+})();
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  DB.set('theme', next);
+  document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+  toast('Tema ' + (next === 'dark' ? 'oscuro 🌙' : 'claro ☀️'));
+  if (chartsBuilt) { chartsBuilt = false; setTimeout(buildCharts, 50); }
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+const NAV_IDS = ['tpv','analisis','tickets','precios','recetas','calendario','temporada','ia'];
+
+function go(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach((b, i) => {
+    b.classList.toggle('active', NAV_IDS[i] === id);
+  });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (id === 'analisis' || id === 'precios') setTimeout(buildCharts, 80);
+  if (id === 'ia') updateDataStats();
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toastEl');
+  el.innerHTML = '<span class="toast-dot"></span>' + msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// ============================================================
+// AI HELPER
+// ============================================================
+function askAI(prompt) {
+  // Opens the prompt in chat — works when embedded; shows toast fallback
+  if (typeof sendPrompt === 'function') {
+    sendPrompt(prompt);
+  } else {
+    toast('Copiado al portapapeles');
+    navigator.clipboard && navigator.clipboard.writeText(prompt);
+  }
+}
+
+// ============================================================
+// PRODUCTS DATA  (87 productos)
+// ============================================================
+const PRODS = [
+  // MERCADONA – FRESCOS
+  {id:1, n:'Tomates rama', p:1.99, s:'mercadona', c:'Frescos', img:'https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=220&h=140&fit=crop&q=70', off:0.30},
+  {id:2, n:'Lechuga romana', p:0.89, s:'mercadona', c:'Frescos', img:'https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?w=220&h=140&fit=crop&q=70'},
+  {id:3, n:'Espinacas bolsa', p:1.45, s:'mercadona', c:'Frescos', img:'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=220&h=140&fit=crop&q=70'},
+  {id:4, n:'Zanahoria 1 kg', p:0.99, s:'mercadona', c:'Frescos', img:'https://images.unsplash.com/photo-1447175008436-054170c2e979?w=220&h=140&fit=crop&q=70'},
+  {id:5, n:'Cebolla bolsa', p:1.20, s:'mercadona', c:'Frescos', img:'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=220&h=140&fit=crop&q=70'},
+  {id:6, n:'Pimiento rojo', p:1.79, s:'mercadona', c:'Frescos', img:'https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=220&h=140&fit=crop&q=70'},
+  {id:7, n:'Calabacín', p:1.35, s:'mercadona', c:'Frescos', img:'https://images.unsplash.com/photo-1566842600175-97dca489844f?w=220&h=140&fit=crop&q=70'},
+  {id:8, n:'Espárragos', p:2.49, s:'mercadona', c:'Frescos', img:'https://images.unsplash.com/photo-1415884430835-5770f9b0dfe7?w=220&h=140&fit=crop&q=70'},
+  {id:9, n:'Alcachofas 4 u', p:2.10, s:'mercadona', c:'Frescos', img:'https://images.unsplash.com/photo-1543362906-acfc16c67564?w=220&h=140&fit=crop&q=70'},
+  {id:10, n:'Brócoli', p:1.49, s:'mercadona', c:'Frescos', img:'https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?w=220&h=140&fit=crop&q=70'},
+  // MERCADONA – FRUTAS
+  {id:11, n:'Fresas kg', p:3.20, s:'mercadona', c:'Frutas', img:'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=220&h=140&fit=crop&q=70'},
+  {id:12, n:'Plátanos kg', p:1.50, s:'mercadona', c:'Frutas', img:'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=220&h=140&fit=crop&q=70'},
+  {id:13, n:'Naranjas malla', p:2.20, s:'mercadona', c:'Frutas', img:'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=220&h=140&fit=crop&q=70'},
+  {id:14, n:'Manzanas kg', p:1.89, s:'mercadona', c:'Frutas', img:'https://images.unsplash.com/photo-1570913149827-d2ac84ab3f9a?w=220&h=140&fit=crop&q=70'},
+  {id:15, n:'Limones malla', p:1.10, s:'mercadona', c:'Frutas', img:'https://images.unsplash.com/photo-1582087961960-a33b7e0f3e09?w=220&h=140&fit=crop&q=70'},
+  {id:16, n:'Kiwis bolsa', p:2.40, s:'mercadona', c:'Frutas', img:'https://images.unsplash.com/photo-1618897996318-5a901fa696ca?w=220&h=140&fit=crop&q=70'},
+  // MERCADONA – LÁCTEOS
+  {id:17, n:'Leche entera 1,5L', p:0.89, s:'mercadona', c:'Lácteos', img:'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=220&h=140&fit=crop&q=70'},
+  {id:18, n:'Leche desnatada', p:0.85, s:'mercadona', c:'Lácteos', img:'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=220&h=140&fit=crop&q=70'},
+  {id:19, n:'Yogur natural x4', p:1.25, s:'mercadona', c:'Lácteos', img:'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=220&h=140&fit=crop&q=70'},
+  {id:20, n:'Yogur griego x2', p:1.45, s:'mercadona', c:'Lácteos', img:'https://images.unsplash.com/photo-1571212515416-fef01fc43637?w=220&h=140&fit=crop&q=70'},
+  {id:21, n:'Nata cocinar', p:0.99, s:'mercadona', c:'Lácteos', img:'https://images.unsplash.com/photo-1462275646964-a0e3386b89fa?w=220&h=140&fit=crop&q=70'},
+  {id:22, n:'Mantequilla 250g', p:1.75, s:'mercadona', c:'Lácteos', img:'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=220&h=140&fit=crop&q=70'},
+  {id:23, n:'Queso rallado', p:2.10, s:'mercadona', c:'Lácteos', img:'https://images.unsplash.com/photo-1452195100486-9cc805987862?w=220&h=140&fit=crop&q=70'},
+  {id:24, n:'Huevos M x12', p:2.15, s:'mercadona', c:'Lácteos', img:'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=220&h=140&fit=crop&q=70'},
+  // MERCADONA – CARNES
+  {id:25, n:'Pechuga pollo', p:5.45, s:'mercadona', c:'Carnes', img:'https://images.unsplash.com/photo-1604503468506-a8da13d11d36?w=220&h=140&fit=crop&q=70'},
+  {id:26, n:'Contramuslos pollo', p:3.80, s:'mercadona', c:'Carnes', img:'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=220&h=140&fit=crop&q=70'},
+  {id:27, n:'Carne picada mixta', p:4.20, s:'mercadona', c:'Carnes', img:'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=220&h=140&fit=crop&q=70'},
+  {id:28, n:'Lomo de cerdo', p:5.90, s:'mercadona', c:'Carnes', img:'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=220&h=140&fit=crop&q=70'},
+  {id:29, n:'Jamón york 200g', p:2.35, s:'mercadona', c:'Carnes', img:'https://images.unsplash.com/photo-1544025162-d76538680efe?w=220&h=140&fit=crop&q=70'},
+  // MERCADONA – PESCADO
+  {id:30, n:'Merluza filetes', p:7.80, s:'mercadona', c:'Pescado', img:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=220&h=140&fit=crop&q=70'},
+  {id:31, n:'Salmón lomo', p:9.20, s:'mercadona', c:'Pescado', img:'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=220&h=140&fit=crop&q=70'},
+  {id:32, n:'Atún claro lata x3', p:2.10, s:'mercadona', c:'Pescado', img:'https://images.unsplash.com/photo-1564759224907-65b945ff0e84?w=220&h=140&fit=crop&q=70'},
+  {id:33, n:'Gambas peladas', p:4.99, s:'mercadona', c:'Pescado', img:'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=220&h=140&fit=crop&q=70'},
+  // MERCADONA – DESPENSA
+  {id:34, n:'Aceite oliva 1L', p:8.20, s:'mercadona', c:'Despensa', img:'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=220&h=140&fit=crop&q=70'},
+  {id:35, n:'Pasta espagueti', p:0.79, s:'mercadona', c:'Despensa', img:'https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?w=220&h=140&fit=crop&q=70'},
+  {id:36, n:'Arroz largo 1 kg', p:0.95, s:'mercadona', c:'Despensa', img:'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=220&h=140&fit=crop&q=70'},
+  {id:37, n:'Pan molde blanco', p:1.35, s:'mercadona', c:'Despensa', img:'https://images.unsplash.com/photo-1549931319-a545dcf3bc73?w=220&h=140&fit=crop&q=70'},
+  {id:38, n:'Tomate frito brik', p:1.10, s:'mercadona', c:'Despensa', img:'https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=220&h=140&fit=crop&q=70'},
+  {id:39, n:'Legumbres cocidas', p:1.05, s:'mercadona', c:'Despensa', img:'https://images.unsplash.com/photo-1515543237350-b3eea1ec8082?w=220&h=140&fit=crop&q=70'},
+  {id:40, n:'Caldo pollo brik', p:1.20, s:'mercadona', c:'Despensa', img:'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=220&h=140&fit=crop&q=70'},
+  {id:41, n:'Azúcar 1 kg', p:1.25, s:'mercadona', c:'Despensa', img:'https://images.unsplash.com/photo-1550340499-a6c60fc8287c?w=220&h=140&fit=crop&q=70'},
+  {id:42, n:'Harina de trigo', p:0.85, s:'mercadona', c:'Despensa', img:'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=220&h=140&fit=crop&q=70'},
+  // MERCADONA – BEBIDAS
+  {id:43, n:'Agua mineral 5L', p:0.89, s:'mercadona', c:'Bebidas', img:'https://images.unsplash.com/photo-1527689368864-3a821dbccc34?w=220&h=140&fit=crop&q=70'},
+  {id:44, n:'Zumo naranja 1L', p:1.45, s:'mercadona', c:'Bebidas', img:'https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=220&h=140&fit=crop&q=70'},
+  {id:45, n:'Refresco cola 2L', p:1.89, s:'mercadona', c:'Bebidas', img:'https://images.unsplash.com/photo-1629203851122-3726ecdf080e?w=220&h=140&fit=crop&q=70'},
+  // MERCADONA – LIMPIEZA
+  {id:46, n:'Detergente cápsulas', p:5.90, s:'mercadona', c:'Limpieza', img:'https://images.unsplash.com/photo-1563453392212-326f5e854473?w=220&h=140&fit=crop&q=70'},
+  {id:47, n:'Suavizante 60d', p:4.20, s:'mercadona', c:'Limpieza', img:'https://images.unsplash.com/photo-1584622781564-1d987f7333c1?w=220&h=140&fit=crop&q=70'},
+  {id:48, n:'Papel cocina x2', p:2.10, s:'mercadona', c:'Limpieza', img:'https://images.unsplash.com/photo-1585421514284-efb74c2b69ba?w=220&h=140&fit=crop&q=70'},
+  // CARREFOUR – FRESCOS
+  {id:50, n:'Aguacate x2', p:1.99, s:'carrefour', c:'Frescos', img:'https://images.unsplash.com/photo-1519162808019-7de1683fa2ad?w=220&h=140&fit=crop&q=70'},
+  {id:51, n:'Pepino', p:0.79, s:'carrefour', c:'Frescos', img:'https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?w=220&h=140&fit=crop&q=70'},
+  {id:52, n:'Champiñones 500g', p:1.89, s:'carrefour', c:'Frescos', img:'https://images.unsplash.com/photo-1574281048733-49d97b7bf59b?w=220&h=140&fit=crop&q=70'},
+  {id:53, n:'Rúcula bolsa', p:1.65, s:'carrefour', c:'Frescos', img:'https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?w=220&h=140&fit=crop&q=70'},
+  {id:54, n:'Puerros 2 u', p:1.10, s:'carrefour', c:'Frescos', img:'https://images.unsplash.com/photo-1508747703725-719777637510?w=220&h=140&fit=crop&q=70'},
+  // CARREFOUR – FRUTAS
+  {id:55, n:'Melocotones kg', p:2.80, s:'carrefour', c:'Frutas', img:'https://images.unsplash.com/photo-1595475038784-bbe439ff41e6?w=220&h=140&fit=crop&q=70'},
+  {id:56, n:'Uvas blancas kg', p:3.20, s:'carrefour', c:'Frutas', img:'https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=220&h=140&fit=crop&q=70'},
+  {id:57, n:'Peras conferencia', p:2.10, s:'carrefour', c:'Frutas', img:'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=220&h=140&fit=crop&q=70'},
+  {id:58, n:'Nísperos kg', p:2.90, s:'carrefour', c:'Frutas', img:'https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=220&h=140&fit=crop&q=70'},
+  // CARREFOUR – LÁCTEOS
+  {id:60, n:'Queso manchego 200g', p:4.80, s:'carrefour', c:'Lácteos', img:'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=220&h=140&fit=crop&q=70', off:0.60},
+  {id:61, n:'Queso fresco', p:1.99, s:'carrefour', c:'Lácteos', img:'https://images.unsplash.com/photo-1559561853-08451507cbe7?w=220&h=140&fit=crop&q=70'},
+  {id:62, n:'Leche condensada', p:2.45, s:'carrefour', c:'Lácteos', img:'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=220&h=140&fit=crop&q=70'},
+  {id:63, n:'Huevos camperos x6', p:2.95, s:'carrefour', c:'Lácteos', img:'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=220&h=140&fit=crop&q=70'},
+  // CARREFOUR – CARNES
+  {id:65, n:'Ternera filetes', p:9.80, s:'carrefour', c:'Carnes', img:'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=220&h=140&fit=crop&q=70'},
+  {id:66, n:'Chorizo extra 200g', p:3.20, s:'carrefour', c:'Carnes', img:'https://images.unsplash.com/photo-1605491136062-5b27454a3b3a?w=220&h=140&fit=crop&q=70'},
+  {id:67, n:'Salchichas Frankfurt', p:1.85, s:'carrefour', c:'Carnes', img:'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=220&h=140&fit=crop&q=70'},
+  // CARREFOUR – PESCADO
+  {id:68, n:'Dorada fresca', p:6.90, s:'carrefour', c:'Pescado', img:'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=220&h=140&fit=crop&q=70'},
+  {id:69, n:'Mejillones al vapor', p:2.60, s:'carrefour', c:'Pescado', img:'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=220&h=140&fit=crop&q=70'},
+  // CARREFOUR – DESPENSA
+  {id:70, n:'Aceite oliva 1L', p:7.49, s:'carrefour', c:'Despensa', img:'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=220&h=140&fit=crop&q=70', off:1.0},
+  {id:71, n:'Pasta penne', p:0.85, s:'carrefour', c:'Despensa', img:'https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=220&h=140&fit=crop&q=70'},
+  {id:72, n:'Galletas digestive', p:1.95, s:'carrefour', c:'Despensa', img:'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=220&h=140&fit=crop&q=70'},
+  {id:73, n:'Cereales müsli', p:2.90, s:'carrefour', c:'Despensa', img:'https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?w=220&h=140&fit=crop&q=70'},
+  {id:74, n:'Café molido 250g', p:3.40, s:'carrefour', c:'Despensa', img:'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=220&h=140&fit=crop&q=70'},
+  {id:75, n:'Chocolate negro', p:1.65, s:'carrefour', c:'Despensa', img:'https://images.unsplash.com/photo-1481671703460-040cb8a2d909?w=220&h=140&fit=crop&q=70'},
+  {id:76, n:'Mermelada fresa', p:1.80, s:'carrefour', c:'Despensa', img:'https://images.unsplash.com/photo-1505714197975-5fc8e5e01e88?w=220&h=140&fit=crop&q=70'},
+  // CARREFOUR – BEBIDAS
+  {id:77, n:'Vino tinto 75cl', p:4.90, s:'carrefour', c:'Bebidas', img:'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=220&h=140&fit=crop&q=70'},
+  {id:78, n:'Cerveza x6', p:4.50, s:'carrefour', c:'Bebidas', img:'https://images.unsplash.com/photo-1608270586620-248524c67de9?w=220&h=140&fit=crop&q=70'},
+  {id:79, n:'Agua con gas', p:0.95, s:'carrefour', c:'Bebidas', img:'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=220&h=140&fit=crop&q=70'},
+  // CARREFOUR – LIMPIEZA
+  {id:80, n:'Detergente gel 40d', p:6.20, s:'carrefour', c:'Limpieza', img:'https://images.unsplash.com/photo-1563453392212-326f5e854473?w=220&h=140&fit=crop&q=70', off:1.20},
+  {id:81, n:'Fregasuelos pino', p:2.60, s:'carrefour', c:'Limpieza', img:'https://images.unsplash.com/photo-1585421514284-efb74c2b69ba?w=220&h=140&fit=crop&q=70'},
+  // LIDL
+  {id:83, n:'Lechuga iceberg', p:0.59, s:'lidl', c:'Frescos', img:'https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?w=220&h=140&fit=crop&q=70'},
+  {id:84, n:'Patatas 2 kg', p:1.29, s:'lidl', c:'Frescos', img:'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=220&h=140&fit=crop&q=70'},
+  {id:85, n:'Queso edam lonchas', p:2.15, s:'lidl', c:'Lácteos', img:'https://images.unsplash.com/photo-1452195100486-9cc805987862?w=220&h=140&fit=crop&q=70'},
+  {id:86, n:'Pan integral', p:1.15, s:'lidl', c:'Despensa', img:'https://images.unsplash.com/photo-1586444248902-2f64eddc13df?w=220&h=140&fit=crop&q=70'},
+  {id:87, n:'Pollo entero', p:4.90, s:'lidl', c:'Carnes', img:'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=220&h=140&fit=crop&q=70'},
+];
+
+const ALL_CATS = ['Todos', ...[...new Set(PRODS.map(p => p.c))].sort()];
+
+// ============================================================
+// STATE
+// ============================================================
+let cart = DB.get('cart', {});
+let activeStore = 'todos';
+let activeCat = 'Todos';
+let activeRecipeCat = 'todas';
+let activeSeason = 'verduras';
+let calMonth = 3;
+let calYear  = 2026;
+let chartsBuilt = false;
+const SHOP_DAYS = { 3: [4, 10, 15, 19, 24, 28], 4: [3, 9, 15, 21, 28] };
+
+// ============================================================
+// TPV
+// ============================================================
+function buildCatPills() {
+  document.getElementById('catRow').innerHTML = ALL_CATS.map(c =>
+    `<button class="cat-pill${c === 'Todos' ? ' active' : ''}" onclick="setCat(this,'${c}')">${c}</button>`
+  ).join('');
+}
+
+function setCat(el, c) {
+  document.querySelectorAll('.cat-pill').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  activeCat = c;
+  renderProds();
+}
+
+function setStore(el, s) {
+  document.querySelectorAll('.filter-row .chip').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  activeStore = s;
+  renderProds();
+}
+
+function renderProds() {
+  const q = (document.getElementById('searchQ').value || '').toLowerCase();
+  const list = PRODS.filter(p => {
+    if (activeStore !== 'todos' && p.s !== activeStore) return false;
+    if (activeCat !== 'Todos' && p.c !== activeCat) return false;
+    if (q && !p.n.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const grid = document.getElementById('prodGrid');
+  if (!list.length) {
+    grid.innerHTML = '<p style="grid-column:1/-1;padding:20px;color:var(--text3);font-size:12px">Sin resultados para esa búsqueda</p>';
+    return;
+  }
+  grid.innerHTML = list.map(p => `
+    <div class="prod-card" onclick="addToCart(${p.id})">
+      ${p.off ? `<div class="prod-offer">-${p.off.toFixed(2)}€</div>` : ''}
+      <img src="${p.img}" alt="${p.n}" loading="lazy"
+           onerror="this.style.background='var(--bg4)';this.style.height='85px';this.removeAttribute('src')">
+      <div class="prod-body">
+        <div class="prod-name">${p.n}</div>
+        <div class="prod-price">${p.p.toFixed(2)} €</div>
+        <div class="prod-store">${p.s.charAt(0).toUpperCase() + p.s.slice(1)}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ============================================================
+// CART
+// ============================================================
+function addToCart(id) {
+  const p = PRODS.find(x => x.id === id);
+  if (!p) return;
+  if (!cart[id]) cart[id] = { ...p, qty: 0 };
+  cart[id].qty++;
+  DB.set('cart', cart);
+  renderCart();
+  toast(p.n + ' añadido ✓');
+}
+
+function changeQty(id, delta) {
+  id = Number(id);
+  if (!cart[id]) return;
+  cart[id].qty += delta;
+  if (cart[id].qty <= 0) delete cart[id];
+  DB.set('cart', cart);
+  renderCart();
+}
+
+function clearCart() {
+  cart = {};
+  DB.set('cart', {});
+  renderCart();
+  toast('Carrito vaciado');
+}
+
+function checkout() {
+  const items = Object.values(cart);
+  if (!items.length) { toast('El carrito está vacío'); return; }
+  const total  = items.reduce((s, i) => s + i.p * i.qty, 0);
+  const saving = items.reduce((s, i) => s + (i.off || 0) * i.qty, 0);
+  const order = {
+    id: Date.now(),
+    date: new Date().toLocaleDateString('es-ES'),
+    items: items.map(i => ({ n: i.n, qty: i.qty, p: i.p })),
+    total,
+    saving
+  };
+  DB.push('orders', order);
+  const t = { id: Date.now(), store: 'Mi compra', date: 'Hoy ' + new Date().toLocaleDateString('es-ES'), amount: total, items: items.reduce((s,i)=>s+i.qty,0), icon: '🧾' };
+  DB.push('tickets', t);
+  cart = {};
+  DB.set('cart', {});
+  renderCart();
+  renderTickets();
+  toast('✓ Compra guardada: ' + total.toFixed(2) + ' €');
+}
+
+function renderCart() {
+  const items = Object.values(cart);
+  const body  = document.getElementById('cartBody');
+  const total  = items.reduce((s, i) => s + i.p * i.qty, 0);
+  const saving = items.reduce((s, i) => s + (i.off || 0) * i.qty, 0);
+  const count  = items.reduce((s, i) => s + i.qty, 0);
+
+  document.getElementById('cart-count').textContent = count ? count + ' producto' + (count > 1 ? 's' : '') : '';
+  document.getElementById('cart-total').textContent  = total.toFixed(2) + ' €';
+  document.getElementById('cart-saving').textContent = saving.toFixed(2) + ' €';
+
+  if (!items.length) {
+    body.innerHTML = '<div class="empty-cart"><div class="empty-icon">🧺</div>Toca un producto para añadirlo</div>';
+    return;
+  }
+  body.innerHTML = items.map(i => `
+    <div class="ci">
+      <div class="ci-info">
+        <div class="ci-name">${i.n}</div>
+        <div class="ci-store">${i.s}</div>
+      </div>
+      <div class="ci-qty">
+        <button class="qty-btn" onclick="changeQty(${i.id},-1)">−</button>
+        <span class="qty-n">${i.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${i.id},1)">+</button>
+      </div>
+      <div class="ci-price">${(i.p * i.qty).toFixed(2)} €</div>
+    </div>`).join('');
+}
+
+// ============================================================
+// TICKETS
+// ============================================================
+const DEMO_TICKETS = [
+  { id:1, store:'Mercadona', date:'Ayer 13 abr', amount:67.40, items:14, icon:'🟢' },
+  { id:2, store:'Carrefour',  date:'10 abr',      amount:84.20, items:22, icon:'🔵' },
+  { id:3, store:'Mercadona', date:'7 abr',        amount:45.10, items:11, icon:'🟢' },
+  { id:4, store:'Lidl',      date:'3 abr',        amount:31.50, items:9,  icon:'🟡' },
+  { id:5, store:'Mercadona', date:'28 mar',        amount:52.80, items:13, icon:'🟢' },
+];
+
+function renderTickets() {
+  const saved = DB.get('tickets', []);
+  const all = [...DEMO_TICKETS, ...saved].slice(0, 12);
+  document.getElementById('ticketList').innerHTML = all.map(t => `
+    <div class="ticket-card" onclick="toast('Ticket ${t.store} — ${typeof t.amount === 'number' ? t.amount.toFixed(2) : t.amount} €')">
+      <div class="ticket-icon">${t.icon || '🧾'}</div>
+      <div>
+        <div class="ticket-name">${t.store}</div>
+        <div class="ticket-meta">${t.date} · ${t.items} productos</div>
+      </div>
+      <div>
+        <div class="ticket-amount">${typeof t.amount === 'number' ? t.amount.toFixed(2) : t.amount} €</div>
+        <span class="badge b-accent" style="font-size:10px;float:right;margin-top:4px">Ver</span>
+      </div>
+    </div>`).join('');
+}
+
+function fakeUpload() {
+  toast('Procesando con IA…');
+  setTimeout(() => toast('Ticket registrado automáticamente ✓'), 1900);
+}
+
+// ============================================================
+// PRICE TABLE
+// ============================================================
+const PRICES = [
+  { p:'Leche entera 1L',   m:'0,89 €', c:'0,95 €', l:'0,82 €', trend:'flat' },
+  { p:'Aceite oliva 1L',   m:'8,20 €', c:'7,49 €', l:'7,90 €', trend:'down' },
+  { p:'Pechuga pollo kg',  m:'5,45 €', c:'5,20 €', l:'4,90 €', trend:'up'   },
+  { p:'Pan molde 500g',    m:'1,35 €', c:'1,45 €', l:'1,15 €', trend:'flat' },
+  { p:'Huevos M x12',      m:'2,15 €', c:'2,15 €', l:'1,99 €', trend:'flat' },
+  { p:'Fresas kg',         m:'3,20 €', c:'3,50 €', l:'2,90 €', trend:'down' },
+  { p:'Queso manchego',    m:'5,10 €', c:'4,80 €', l:'—',       trend:'flat' },
+  { p:'Yogur natural x4',  m:'1,25 €', c:'1,40 €', l:'1,10 €', trend:'flat' },
+  { p:'Pasta 500g',        m:'0,79 €', c:'0,85 €', l:'0,75 €', trend:'flat' },
+  { p:'Arroz 1 kg',        m:'0,95 €', c:'1,05 €', l:'0,89 €', trend:'up'   },
+];
+
+function renderPriceTable() {
+  const tI = t => t === 'up' ? '<span style="color:var(--rose)">↑</span>' : t === 'down' ? '<span style="color:var(--teal)">↓</span>' : '<span style="color:var(--text3)">→</span>';
+  document.getElementById('priceTbl').innerHTML = `
+    <thead><tr><th>Producto</th><th>Mercadona</th><th>Carrefour</th><th>Lidl</th><th></th></tr></thead>
+    <tbody>${PRICES.map(r => {
+      const vals = [r.m, r.c, r.l].filter(v => v !== '—').map(v => parseFloat(v.replace(',','.')));
+      const min  = Math.min(...vals);
+      const fmt  = v => v !== '—' && parseFloat(v.replace(',','.')) === min ? `<span class="price-best">${v}</span>` : v;
+      return `<tr><td>${r.p}</td><td>${fmt(r.m)}</td><td>${fmt(r.c)}</td><td style="color:var(--text3)">${fmt(r.l)}</td><td>${tI(r.trend)}</td></tr>`;
+    }).join('')}</tbody>`;
+}
+
+// ============================================================
+// RECIPES
+// ============================================================
+const RECIPES = [
+  { n:'Gazpacho andaluz',     t:'15 min', sv:'4', season:'Primavera', img:'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=440&h=280&fit=crop&q=80', cost:'3,20 €', cats:['temporada','rapidas','economicas'] },
+  { n:'Tortilla de espinacas',t:'20 min', sv:'2', season:'Todo el año', img:'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=440&h=280&fit=crop&q=80', cost:'2,80 €', cats:['rapidas','economicas'] },
+  { n:'Pasta con pesto casero',t:'25 min',sv:'4', season:'Todo el año', img:'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=440&h=280&fit=crop&q=80', cost:'4,10 €', cats:['economicas','rapidas'] },
+  { n:'Crema de calabacín',   t:'30 min', sv:'4', season:'Primavera', img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=440&h=280&fit=crop&q=80', cost:'2,60 €', cats:['temporada','economicas'] },
+  { n:'Espárragos a la plancha',t:'10 min',sv:'2',season:'Primavera', img:'https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=440&h=280&fit=crop&q=80', cost:'2,90 €', cats:['temporada','rapidas'] },
+  { n:'Alcachofas al vapor',  t:'20 min', sv:'2', season:'Primavera', img:'https://images.unsplash.com/photo-1543362906-acfc16c67564?w=440&h=280&fit=crop&q=80', cost:'3,50 €', cats:['temporada'] },
+  { n:'Merluza al horno',     t:'35 min', sv:'4', season:'Todo el año', img:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=440&h=280&fit=crop&q=80', cost:'8,90 €', cats:[] },
+  { n:'Paella de verduras',   t:'45 min', sv:'4', season:'Todo el año', img:'https://images.unsplash.com/photo-1534080564583-6be75777b70a?w=440&h=280&fit=crop&q=80', cost:'6,50 €', cats:[] },
+  { n:'Ensalada mediterránea',t:'10 min', sv:'2', season:'Verano',    img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=440&h=280&fit=crop&q=80', cost:'3,80 €', cats:['rapidas','economicas'] },
+  { n:'Fresas con nata',      t:'5 min',  sv:'4', season:'Primavera', img:'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=440&h=280&fit=crop&q=80', cost:'4,00 €', cats:['temporada','rapidas'] },
+  { n:'Pollo al limón',       t:'40 min', sv:'4', season:'Todo el año', img:'https://images.unsplash.com/photo-1604503468506-a8da13d11d36?w=440&h=280&fit=crop&q=80', cost:'7,50 €', cats:[] },
+  { n:'Caldo pollo casero',   t:'60 min', sv:'6', season:'Invierno',  img:'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=440&h=280&fit=crop&q=80', cost:'4,20 €', cats:['economicas'] },
+];
+
+function renderRecipes(cat = 'todas') {
+  const saved = DB.get('savedRecipes', []);
+  const list = cat === 'guardadas'
+    ? RECIPES.filter(r => saved.includes(r.n))
+    : cat === 'todas' ? RECIPES : RECIPES.filter(r => r.cats.includes(cat));
+
+  document.getElementById('recipeGrid').innerHTML = list.length
+    ? list.map(r => {
+        const isSaved = saved.includes(r.n);
+        return `
+          <div class="recipe-card">
+            <img src="${r.img}" alt="${r.n}" loading="lazy"
+                 onerror="this.style.background='var(--bg3)';this.style.height='150px';this.removeAttribute('src')">
+            <div class="recipe-body">
+              <div class="recipe-name">${r.n}</div>
+              <div class="recipe-meta"><span>⏱ ${r.t}</span><span>👥 ${r.sv} pers</span></div>
+              <div class="recipe-cost">${r.cost}</div>
+              <span class="badge b-teal" style="font-size:10px;margin-top:6px;display:inline-flex">${r.season}</span>
+              <div class="recipe-actions">
+                <button class="btn-recipe" onclick="askAI('Dame la receta completa de ${r.n} con ingredientes de Mercadona o Carrefour, cantidades exactas y coste por persona')">Ver receta →</button>
+                <button class="btn-heart${isSaved ? ' saved' : ''}" onclick="toggleRecipe('${r.n}',this)">${isSaved ? '♥' : '♡'}</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('')
+    : '<p style="color:var(--text3);font-size:13px;padding:20px 0">No hay recetas guardadas aún. Pulsa ♡ en cualquier receta.</p>';
+}
+
+function setRecipeCat(el, c) {
+  document.querySelectorAll('#recipeTabs .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  activeRecipeCat = c;
+  renderRecipes(c);
+}
+
+function toggleRecipe(name, btn) {
+  let saved = DB.get('savedRecipes', []);
+  if (saved.includes(name)) {
+    saved = saved.filter(r => r !== name);
+    btn.textContent = '♡';
+    btn.classList.remove('saved');
+    toast('Receta eliminada');
+  } else {
+    saved.push(name);
+    btn.textContent = '♥';
+    btn.classList.add('saved');
+    toast('Receta guardada ♥');
+  }
+  DB.set('savedRecipes', saved);
+}
+
+// ============================================================
+// SEASON
+// ============================================================
+const SEASON_DATA = {
+  verduras: [
+    { n:'Espárragos', price:'2,49 €', img:'https://images.unsplash.com/photo-1415884430835-5770f9b0dfe7?w=220&h=160&fit=crop', tip:'Precio mínimo abr' },
+    { n:'Alcachofas', price:'2,10 €', img:'https://images.unsplash.com/photo-1543362906-acfc16c67564?w=220&h=160&fit=crop', tip:'Temporada alta' },
+    { n:'Guisantes',  price:'1,90 €', img:'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=220&h=160&fit=crop', tip:'Frescos o congelados' },
+    { n:'Espinacas',  price:'1,45 €', img:'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=220&h=160&fit=crop', tip:'Muy nutritivas' },
+    { n:'Lechuga',    price:'0,89 €', img:'https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?w=220&h=160&fit=crop', tip:'Local y fresca' },
+    { n:'Calabacín',  price:'1,35 €', img:'https://images.unsplash.com/photo-1566842600175-97dca489844f?w=220&h=160&fit=crop', tip:'Versátil y económico' },
+    { n:'Habas',      price:'1,80 €', img:'https://images.unsplash.com/photo-1515543237350-b3eea1ec8082?w=220&h=160&fit=crop', tip:'Solo en primavera' },
+    { n:'Rúcula',     price:'1,65 €', img:'https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?w=220&h=160&fit=crop', tip:'Ensaladas premium' },
+  ],
+  frutas: [
+    { n:'Fresas',    price:'3,20 €', img:'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=220&h=160&fit=crop', tip:'Precio ideal abr' },
+    { n:'Naranja',   price:'2,20 €', img:'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=220&h=160&fit=crop', tip:'Final de temporada' },
+    { n:'Kiwi',      price:'2,40 €', img:'https://images.unsplash.com/photo-1618897996318-5a901fa696ca?w=220&h=160&fit=crop', tip:'Vitamina C' },
+    { n:'Limón',     price:'1,10 €', img:'https://images.unsplash.com/photo-1582087961960-a33b7e0f3e09?w=220&h=160&fit=crop', tip:'Imprescindible' },
+    { n:'Plátano',   price:'1,50 €', img:'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=220&h=160&fit=crop', tip:'Todo el año' },
+    { n:'Nísperos',  price:'2,90 €', img:'https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=220&h=160&fit=crop', tip:'Solo en primavera' },
+  ],
+  pescado: [
+    { n:'Merluza',    price:'7,80 €', img:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=220&h=160&fit=crop', tip:'Blanco de temporada' },
+    { n:'Boquerones', price:'3,50 €', img:'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=220&h=160&fit=crop', tip:'Precio bajo abr' },
+    { n:'Rape',       price:'12,00 €',img:'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=220&h=160&fit=crop', tip:'Ideal guisos' },
+    { n:'Mejillones', price:'2,60 €', img:'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=220&h=160&fit=crop', tip:'Temporada alta' },
+    { n:'Dorada',     price:'6,90 €', img:'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=220&h=160&fit=crop', tip:'Al horno perfecta' },
+  ],
+  carnes: [
+    { n:'Pollo entero',  price:'4,90 €', img:'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=220&h=160&fit=crop', tip:'Precio estable' },
+    { n:'Cordero lechal',price:'14,00 €',img:'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=220&h=160&fit=crop', tip:'Especial Pascua' },
+    { n:'Ternera',       price:'9,80 €', img:'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=220&h=160&fit=crop', tip:'Calidad primaveral' },
+  ]
+};
+
+function setSeason(el, c) {
+  document.querySelectorAll('#seasonTabs .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  activeSeason = c;
+  renderSeason();
+}
+
+function renderSeason() {
+  const data = SEASON_DATA[activeSeason] || [];
+  document.getElementById('seasonGrid').innerHTML = data.map(s => `
+    <div class="season-item" onclick="askAI('Dame 3 recetas fáciles y económicas con ${s.n} de temporada de abril en España')">
+      <img src="${s.img}" alt="${s.n}" loading="lazy"
+           onerror="this.style.background='var(--bg3)';this.style.height='80px';this.removeAttribute('src')">
+      <div class="season-body">
+        <div class="season-name">${s.n}</div>
+        <div class="season-price">${s.price}</div>
+        <div class="season-tip">${s.tip}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ============================================================
+// CALENDAR
+// ============================================================
+function calGo(delta) {
+  calMonth += delta;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0)  { calMonth = 11; calYear--; }
+  renderCal();
+}
+
+function renderCal() {
+  const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const DAYS   = ['L','M','X','J','V','S','D'];
+  document.getElementById('calLabel').textContent = MONTHS[calMonth] + ' ' + calYear;
+  document.getElementById('calHdr').innerHTML = DAYS.map(d => `<div class="cal-hdr-cell">${d}</div>`).join('');
+  const first = new Date(calYear, calMonth, 1).getDay();
+  const days  = new Date(calYear, calMonth + 1, 0).getDate();
+  const off   = first === 0 ? 6 : first - 1;
+  const shopD = SHOP_DAYS[calMonth] || [];
+  const empties = Array(off).fill('<div class="cal-cell empty"></div>').join('');
+  const cells  = Array.from({ length: days }, (_, i) => {
+    const d = i + 1;
+    const isToday = d === 14 && calMonth === 3 && calYear === 2026;
+    const hasSh   = shopD.includes(d);
+    return `<div class="cal-cell${isToday ? ' today' : ''}" onclick="toast('${MONTHS[calMonth]} ${d} — ${hasSh ? 'Compra programada' : 'Sin eventos'}')">
+      <div class="cal-num">${d}</div>
+      ${hasSh ? '<div class="cal-event">🛒 Compra</div>' : ''}
+    </div>`;
+  }).join('');
+  document.getElementById('calBody').innerHTML = empties + cells;
+}
+
+// ============================================================
+// WEEK LIST
+// ============================================================
+function renderWeekList() {
+  const items = ['Leche entera x2','Pan de molde','Fresas 500g','Pollo filetes','Huevos x12','Yogures x8','Espárragos','Aceite oliva 1L'];
+  document.getElementById('weekList').innerHTML = items.map(it => `
+    <div class="list-row" style="cursor:pointer" onclick="this.style.opacity=this.style.opacity==='0.35'?'1':'0.35'">
+      <span>${it}</span>
+      <span style="font-size:11px;color:var(--accent)">✓</span>
+    </div>`).join('');
+}
+
+// ============================================================
+// IA ACTIONS
+// ============================================================
+const IA_ACTIONS = [
+  { icon:'🛒', label:'Lista inteligente', p:'Genera la lista de la compra para esta semana considerando mis productos habituales en Mercadona y Carrefour. Incluye cantidades y precio estimado total.' },
+  { icon:'🍽️', label:'Menú semanal',     p:'Planifica un menú semanal completo para 4 personas con presupuesto de 80 euros usando productos de temporada de abril en España.' },
+  { icon:'💰', label:'Estrategias ahorro',p:'Dame 5 estrategias concretas para reducir el gasto mensual en alimentación comprando en Mercadona y Carrefour en España, sin perder calidad.' },
+  { icon:'📊', label:'Comparar tiendas', p:'Analiza Mercadona vs Carrefour vs Lidl para una familia en Palma de Mallorca: ventajas, desventajas, productos estrella y cuándo conviene ir a cada una.' },
+  { icon:'🌿', label:'Recetas temporada',p:'¿Qué 5 recetas de temporada de abril puedo preparar en España con productos frescos económicos? Incluye coste estimado por persona.' },
+  { icon:'📈', label:'Analizar mi gasto',p:'Basándome en un gasto mensual de 312 euros en alimentación, ¿estoy por encima o por debajo de la media española? ¿Qué categorías puedo optimizar?' },
+];
+
+function renderIAActions() {
+  document.getElementById('iaActions').innerHTML = IA_ACTIONS.map(a => `
+    <div class="card" style="cursor:pointer;transition:var(--trans)"
+         onmouseenter="this.style.borderColor='var(--accent)'"
+         onmouseleave="this.style.borderColor='var(--border)'"
+         onclick="askAI('${a.p.replace(/'/g, "\\'")}')">
+      <div style="font-size:28px;margin-bottom:10px">${a.icon}</div>
+      <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px">${a.label}</div>
+      <span class="badge b-accent" style="font-size:10px">Preguntar →</span>
+    </div>`).join('');
+}
+
+// ============================================================
+// ANALYSIS
+// ============================================================
+function renderTopProds() {
+  const list = [
+    { n:'Leche entera 1,5L', count:18, spend:'16,02 €' },
+    { n:'Pan de molde',      count:12, spend:'16,20 €' },
+    { n:'Huevos M x12',      count:8,  spend:'17,20 €' },
+    { n:'Aceite oliva 1L',   count:5,  spend:'37,45 €' },
+    { n:'Yogur natural x8',  count:10, spend:'12,50 €' },
+  ];
+  document.getElementById('topProds').innerHTML = list.map((p, i) => `
+    <div class="list-row">
+      <span style="font-family:'Syne',sans-serif;font-size:12px;color:var(--text3);min-width:20px">${i + 1}</span>
+      <span style="flex:1">${p.n}</span>
+      <span style="font-size:11px;color:var(--text3)">${p.count}×</span>
+      <span style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-left:10px">${p.spend}</span>
+    </div>`).join('');
+}
+
+function renderBudget() {
+  const bars = [
+    { label:'Frescos y verduras', v:85,  max:100, c:'var(--teal)'  },
+    { label:'Carnes y pescados',  v:72,  max:80,  c:'var(--amber)' },
+    { label:'Lácteos',            v:35,  max:60,  c:'var(--blue)'  },
+    { label:'Limpieza',           v:42,  max:40,  c:'var(--rose)'  },
+  ];
+  document.getElementById('budgetBars').innerHTML = bars.map(b => `
+    <div class="prog">
+      <div class="prog-label">
+        <span>${b.label}</span>
+        <span>${b.v} / ${b.max} €${b.v > b.max ? ' <span style="color:var(--rose)">⚠</span>' : ''}</span>
+      </div>
+      <div class="prog-bar">
+        <div class="prog-fill" style="width:${Math.min(100, b.v / b.max * 100).toFixed(0)}%;background:${b.c}"></div>
+      </div>
+    </div>`).join('');
+}
+
+// ============================================================
+// CHARTS
+// ============================================================
+function buildCharts() {
+  if (chartsBuilt) return;
+  chartsBuilt = true;
+  const gridColor = 'rgba(128,128,128,0.08)';
+  const tickColor = getComputedStyle(document.documentElement).getPropertyValue('--text3').trim() || '#888';
+
+  const shared = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11 } } },
+      y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11 } } }
+    }
+  };
+
+  // Gasto
+  const gEl = document.getElementById('c-gasto');
+  if (gEl && !gEl._chart) gEl._chart = new Chart(gEl, {
+    type: 'bar',
+    data: {
+      labels: ['Ene','Feb','Mar','Abr'],
+      datasets: [{
+        data: [287, 301, 340, 312],
+        backgroundColor: ['rgba(200,241,53,.2)','rgba(200,241,53,.2)','rgba(200,241,53,.2)','#c8f135'],
+        borderRadius: 7,
+        borderSkipped: false
+      }]
+    },
+    options: { ...shared, scales: { ...shared.scales, y: { ...shared.scales.y, ticks: { ...shared.scales.y.ticks, callback: v => v + '€' } } } }
+  });
+
+  // Categorías
+  const cEl = document.getElementById('c-cat');
+  if (cEl && !cEl._chart) cEl._chart = new Chart(cEl, {
+    type: 'doughnut',
+    data: {
+      labels: ['Frescos','Lácteos','Carnes','Limpieza','Otros'],
+      datasets: [{
+        data: [35, 18, 22, 10, 15],
+        backgroundColor: ['#3ecfb0','#4f8ef7','#f5a623','#f76f7a','#888780'],
+        borderWidth: 0,
+        hoverOffset: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '64%',
+      plugins: { legend: { position: 'right', labels: { color: tickColor, font: { size: 11 }, boxWidth: 10, padding: 10 } } }
+    }
+  });
+
+  // Tiendas
+  const tEl = document.getElementById('c-tienda');
+  if (tEl && !tEl._chart) tEl._chart = new Chart(tEl, {
+    type: 'bar',
+    data: {
+      labels: ['Mercadona','Carrefour','Lidl'],
+      datasets: [{ data: [52, 38, 10], backgroundColor: ['#c8f135','#4f8ef7','#f5a623'], borderRadius: 6, borderSkipped: false }]
+    },
+    options: { ...shared, indexAxis: 'y', scales: { ...shared.scales, x: { ...shared.scales.x, max: 100, ticks: { ...shared.scales.x.ticks, callback: v => v + '%' } }, y: { grid: { display: false }, ticks: { color: tickColor, font: { size: 11 } } } } }
+  });
+
+  // Precios
+  const pEl = document.getElementById('c-precios');
+  if (pEl && !pEl._chart) pEl._chart = new Chart(pEl, {
+    type: 'line',
+    data: {
+      labels: ['Nov','Dic','Ene','Feb','Mar','Abr'],
+      datasets: [
+        { label:'Aceite oliva 1L', data:[9.20,8.90,8.60,8.30,8.00,7.49], borderColor:'#f5a623', tension:.4, pointRadius:4, pointBackgroundColor:'#f5a623', backgroundColor:'transparent' },
+        { label:'Pollo kg',        data:[4.80,4.90,5.10,5.20,5.30,5.45], borderColor:'#f76f7a', tension:.4, pointRadius:4, pointBackgroundColor:'#f76f7a', backgroundColor:'transparent' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: tickColor, font: { size: 11 }, boxWidth: 12 } } },
+      scales: { x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11 } } }, y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11 }, callback: v => v + '€' } } }
+    }
+  });
+}
+
+// ============================================================
+// DATA STATS
+// ============================================================
+function updateDataStats() {
+  document.getElementById('ds-tickets').textContent = DEMO_TICKETS.length + DB.get('tickets', []).length;
+  document.getElementById('ds-recipes').textContent = DB.get('savedRecipes', []).length || '0';
+  document.getElementById('ds-orders').textContent  = DB.get('orders', []).length || '0';
+  document.getElementById('ds-cart').textContent    = Object.keys(DB.get('cart', {})).length || '0';
+}
+
+// ============================================================
+// DATE
+// ============================================================
+function initDate() {
+  const now = new Date();
+  const DAYS_ES = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const MONTHS_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const el = document.getElementById('tpv-date');
+  if (el) el.textContent = DAYS_ES[now.getDay()] + ', ' + now.getDate() + ' de ' + MONTHS_ES[now.getMonth()] + ' ' + now.getFullYear();
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+buildCatPills();
+renderProds();
+renderCart();
+renderTickets();
+renderPriceTable();
+renderRecipes();
+renderSeason();
+renderCal();
+renderWeekList();
+renderTopProds();
+renderBudget();
+renderIAActions();
+initDate();
+</script>
+</body>
+</html>
